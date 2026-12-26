@@ -2,18 +2,23 @@ package com.sky.controller.admin;
 
 import com.sky.constant.MessageConstant;
 import com.sky.result.Result;
+import com.sky.service.StorageService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.util.FileCopyUtils;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.servlet.http.HttpServletResponse;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.net.URLEncoder;
 import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 通用接口
@@ -24,11 +29,18 @@ import java.util.UUID;
 @Api(tags = "通用接口")
 public class CommonController {
 
+
+    @Autowired
+    private StorageService storageService;
+
+
     @Value("${sky.upload.path}")
     private String uploadPath;
 
     @Value("${sky.upload.url-prefix}")
     private String urlPrefix;
+
+
 
     /**
      * 文件上传
@@ -74,5 +86,24 @@ public class CommonController {
             log.error("文件上传失败：{}", e);
         }
         return Result.error(MessageConstant.UPLOAD_FAILED);
+    }
+
+    @GetMapping("/download")
+    @ApiOperation("文件下载")
+    public void download(@RequestParam String fileUrl, HttpServletResponse response) throws IOException {
+        String objectName = storageService.getObjectName(fileUrl);
+        if (objectName == null || objectName.contains("..")) {
+            response.setStatus(400);
+            return;
+        }
+        File file = new File(uploadPath, objectName);
+        if (!file.exists()) {
+            response.setStatus(404);
+            return;
+        }
+        String fileName = file.getName();
+        response.setContentType("application/octet-stream");
+        response.setHeader("Content-Disposition", "attachment; filename=\"" + URLEncoder.encode(fileName, "UTF-8") + "\"");
+        FileCopyUtils.copy(new FileInputStream(file), response.getOutputStream());
     }
 }
