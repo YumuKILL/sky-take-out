@@ -67,3 +67,11 @@ sky:
       level:
       org.springframework.web: DEBUG
       org.springframework.web.servlet.mvc.method: DEBUG
+
+
+
+storage:
+  type: oss
+upload:
+  path: /data/sky-upload/
+  url-prefix: https://cdn.example.com/uploads/
