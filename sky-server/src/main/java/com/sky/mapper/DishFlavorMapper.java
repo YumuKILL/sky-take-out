@@ -19,10 +19,10 @@ public interface DishFlavorMapper {
 
     /**
      * 根据菜品ID删除对应的口味数据
-     * @param disId
+     * @param dishId
      */
     @Delete("delete from dish_flavor where dish_id =#(dishId)")
-    void deleteByDishId(Long disId);
+    void deleteByDishId(Long dishId);
 
 
     /**
@@ -31,5 +31,5 @@ public interface DishFlavorMapper {
      * @return
      */
     @Select("select * from dish_flavor where dish_id =#(dishId)")
-    List<DishFlavor> getByDishId(long dishId);
+    List<DishFlavor> getByDishId(Long dishId);
 }

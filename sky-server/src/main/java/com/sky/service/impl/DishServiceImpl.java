@@ -23,7 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.beans.Transient;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,6 +36,7 @@ public class DishServiceImpl implements DishService {
     private DishFlavorMapper dishFlavorMapper;
     @Autowired
     private SetmealDishMapper setmealDishMapper;
+    @Autowired
     private SetmealMapper setmealMapper;
 
     /**
@@ -49,10 +50,14 @@ public class DishServiceImpl implements DishService {
         BeanUtils.copyProperties(dishDTO, dish);
 
 
+
         //向菜品表插入1条数据
         dishMapper.insert(dish);
         //获取insert生成的主键
-        long dishId = dish.getId();
+        Long dishId = dish.getId();
+        if (dishId == null) {
+            throw new RuntimeException("菜品主键生成失败");
+        }
 
 
         List<DishFlavor> flavors = dishDTO.getFlavors();
@@ -135,6 +140,8 @@ public class DishServiceImpl implements DishService {
      * 根据id修改菜品数据和口味信息
      * @param dishDTO
      */
+
+    @Transactional
     public void updateWithFlavor(DishDTO dishDTO) {
         Dish dish = new Dish();
         BeanUtils.copyProperties(dishDTO,dish);

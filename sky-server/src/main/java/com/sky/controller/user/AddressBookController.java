@@ -87,7 +87,7 @@ public class AddressBookController {
      */
     @DeleteMapping
     @ApiOperation("根据id删除地址")
-    public Result deleteById(Long id) {
+    public Result deleteById(@RequestParam Long id) {
         addressBookService.deleteById(id);
         return Result.success();
     }
@@ -95,7 +95,7 @@ public class AddressBookController {
     /**
      * 查询默认地址
      */
-    @GetMapping("default")
+    @GetMapping("/default")
     @ApiOperation("查询默认地址")
     public Result<AddressBook> getDefault() {
         //SQL:select * from address_book where user_id = ? and is_default = 1
@@ -104,7 +104,7 @@ public class AddressBookController {
         addressBook.setUserId(BaseContext.getCurrentId());
         List<AddressBook> list = addressBookService.list(addressBook);
 
-        if (list != null && list.size() == 1) {
+        if (list != null && !list.isEmpty()) {
             return Result.success(list.get(0));
         }
 

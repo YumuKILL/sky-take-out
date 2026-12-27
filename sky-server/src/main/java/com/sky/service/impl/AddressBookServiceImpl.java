@@ -45,8 +45,11 @@ public class AddressBookServiceImpl implements AddressBookService {
      * @return
      */
     public AddressBook getById(Long id) {
-        AddressBook addressBook = addressBookMapper.getById(id);
-        return addressBook;
+        AddressBook ab = addressBookMapper.getById(id);
+        if (ab == null || !ab.getUserId().equals(BaseContext.getCurrentId())) {
+            throw new RuntimeException("地址不存在或无权访问");
+        }
+        return ab;
     }
 
     /**

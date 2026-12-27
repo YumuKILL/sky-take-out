@@ -55,6 +55,6 @@ public interface EmployeeMapper {
      * @return
      */
 
-    @Select("Select*form empoyee where id=#(id)" )
-    Employee getById(long id);
+    @Select("Select*form employee where id=#{id}" )
+    Employee getById(Long id);
 }
