@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
+
+import com.sky.annotation.RateLimit;
+
 @RestController("userDishController")
 @RequestMapping("/user/dish")
 @Slf4j
@@ -35,6 +38,9 @@ public class DishController {
      */
     @GetMapping("/list")
     @ApiOperation("根据分类id查询菜品")
+
+    @RateLimit(limit = 60, window = 60, type = RateLimit.LimitType.IP, key = "dish_list")
+
     public Result<List<DishVO>> list(Long categoryId) {
         //构造redis中的key，规则：dish_分类id
         String key = "dish_" + categoryId;
