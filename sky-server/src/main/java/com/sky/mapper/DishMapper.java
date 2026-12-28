@@ -46,14 +46,14 @@ public interface DishMapper {
      * @return
      */
 
-    @Select("select * from dish where id= # {id}")
+    @Select("select * from dish where id= #{id}")
     Dish getById(Long id);
 
     /**
      * 根据主键删除物品数据
      * @param id
      */
-    @Delete("delete from dish where id= # {id}")
+    @Delete("delete from dish where id= #{id}")
     void deleteById(Long id);
 
 
