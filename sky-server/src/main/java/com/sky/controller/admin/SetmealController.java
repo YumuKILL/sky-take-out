@@ -14,6 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 
+import com.sky.annotation.RateLimit;
+
 import java.util.List;
 
 /**
@@ -34,6 +36,9 @@ public class SetmealController {
      */
     @PostMapping
     @ApiOperation("新增套餐")
+
+    @RateLimit(limit = 30, window = 60, key = "setmeal_save")
+
     @CacheEvict(cacheNames = "setmealCache",key = "#setmealDTO.categoryId")//key: setmealCache::100
     public Result save(@RequestBody SetmealDTO setmealDTO) {
         setmealService.saveWithDish(setmealDTO);
@@ -59,6 +64,9 @@ public class SetmealController {
      */
     @DeleteMapping
     @ApiOperation("批量删除套餐")
+
+    @RateLimit(limit = 30, window = 60, key = "setmeal_delete")
+
     @CacheEvict(cacheNames = "setmealCache",allEntries = true)
     public Result delete(@RequestParam List<Long> ids){
         setmealService.deleteBatch(ids);
@@ -85,6 +93,9 @@ public class SetmealController {
      */
     @PutMapping
     @ApiOperation("修改套餐")
+
+    @RateLimit(limit = 30, window = 60, key = "setmeal_update")
+
     @CacheEvict(cacheNames = "setmealCache",allEntries = true)
     public Result update(@RequestBody SetmealDTO setmealDTO) {
         setmealService.update(setmealDTO);
@@ -98,6 +109,9 @@ public class SetmealController {
      */
     @PostMapping("/status/{status}")
     @ApiOperation("套餐起售停售")
+
+    @RateLimit(limit = 30, window = 60, key = "setmeal_status")
+
     @CacheEvict(cacheNames = "setmealCache",allEntries = true)
     public Result startOrStop(@PathVariable Integer status, Long id) {
         setmealService.startOrStop(status, id);
