@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import com.sky.annotation.RateLimit;
 
 /**
  * 分类管理
@@ -32,6 +33,8 @@ public class CategoryController {
      */
     @PostMapping
     @ApiOperation("新增分类")
+    @RateLimit(limit = 30, window = 60, key = "category_save")
+
     public Result<String> save(@RequestBody CategoryDTO categoryDTO){
         log.info("新增分类：{}", categoryDTO);
         categoryService.save(categoryDTO);
@@ -71,6 +74,9 @@ public class CategoryController {
      */
     @PutMapping
     @ApiOperation("修改分类")
+
+    @RateLimit(limit = 30, window = 60, key = "category_update")
+
     public Result<String> update(@RequestBody CategoryDTO categoryDTO){
         categoryService.update(categoryDTO);
         return Result.success();
@@ -84,6 +90,9 @@ public class CategoryController {
      */
     @PostMapping("/status/{status}")
     @ApiOperation("启用禁用分类")
+
+    @RateLimit(limit = 30, window = 60, key = "category_status")
+
     public Result<String> startOrStop(@PathVariable("status") Integer status, Long id){
         categoryService.startOrStop(status,id);
         return Result.success();
