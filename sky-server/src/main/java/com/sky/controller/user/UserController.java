@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.sky.annotation.RateLimit;
+
 @RestController
 @RequestMapping("/user/user")
 @Api(tags = "C端用户相关接口")
@@ -37,6 +39,9 @@ public class UserController {
      */
     @PostMapping("/login")
     @ApiOperation("微信登录")
+
+    @RateLimit(limit = 10, window = 60, type = RateLimit.LimitType.IP)
+
     public Result<UserLoginVO> login(@RequestBody UserLoginDTO userLoginDTO){
         log.info("微信用户登录：{}",userLoginDTO.getCode());
 
