@@ -11,6 +11,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
+
+import com.sky.annotation.RateLimit;
+
 @RestController
 @RequestMapping("/user/addressBook")
 @Api(tags = "C端地址簿接口")
@@ -41,6 +44,9 @@ public class AddressBookController {
      */
     @PostMapping
     @ApiOperation("新增地址")
+
+    @RateLimit(limit = 10, window = 60, key = "address_save")
+
     public Result save(@RequestBody AddressBook addressBook) {
         addressBookService.save(addressBook);
         return Result.success();
@@ -61,6 +67,9 @@ public class AddressBookController {
      */
     @PutMapping
     @ApiOperation("根据id修改地址")
+
+    @RateLimit(limit = 20, window = 60, key = "address_update")
+
     public Result update(@RequestBody AddressBook addressBook) {
         addressBookService.update(addressBook);
         return Result.success();
@@ -74,6 +83,9 @@ public class AddressBookController {
      */
     @PutMapping("/default")
     @ApiOperation("设置默认地址")
+
+    @RateLimit(limit = 10, window = 60, key = "address_default")
+
     public Result setDefault(@RequestBody AddressBook addressBook) {
         addressBookService.setDefault(addressBook);
         return Result.success();
@@ -87,6 +99,9 @@ public class AddressBookController {
      */
     @DeleteMapping
     @ApiOperation("根据id删除地址")
+
+    @RateLimit(limit = 10, window = 60, key = "address_delete")
+
     public Result deleteById(@RequestParam Long id) {
         addressBookService.deleteById(id);
         return Result.success();

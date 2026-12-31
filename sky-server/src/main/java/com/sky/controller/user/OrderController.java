@@ -16,6 +16,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+
+import com.sky.annotation.RateLimit;
+
 /**
  * 订单
  */
@@ -37,6 +40,9 @@ public class OrderController {
      */
     @PostMapping("/submit")
     @ApiOperation("用户下单")
+
+    @RateLimit(limit = 10, window = 60, key = "order_submit")
+
     public Result<OrderSubmitVO> submit(@RequestBody OrdersSubmitDTO ordersSubmitDTO) {
         log.info("用户下单：{}", ordersSubmitDTO);
         OrderSubmitVO orderSubmitVO = orderService.submitOrder(ordersSubmitDTO);
@@ -52,6 +58,9 @@ public class OrderController {
      */
     @PutMapping("/payment")
     @ApiOperation("订单支付")
+
+    @RateLimit(limit = 5, window = 60, key = "order_payment")
+
     public Result<OrderPaymentVO> payment(@RequestBody OrdersPaymentDTO ordersPaymentDTO) throws Exception {
         log.info("订单支付：{}", ordersPaymentDTO);
         OrderPaymentVO orderPaymentVO = orderService.payment(ordersPaymentDTO);
@@ -95,6 +104,9 @@ public class OrderController {
      */
     @PutMapping("/cancel/{id}")
     @ApiOperation("取消订单")
+
+    @RateLimit(limit = 10, window = 60, key = "order_user_cancel")
+
     public Result cancel(@PathVariable("id") Long id) throws Exception {
         orderService.userCancelById(id);
         return Result.success();
@@ -111,6 +123,9 @@ public class OrderController {
      */
     @PostMapping("/repetition/{id}")
     @ApiOperation("再来一单")
+
+    @RateLimit(limit = 10, window = 60, key = "order_repetition")
+
     public Result repetition(@PathVariable Long id) {
         orderService.repetition(id);
         return Result.success();
@@ -124,6 +139,9 @@ public class OrderController {
      */
     @GetMapping("/reminder/{id}")
     @ApiOperation("用户催单")
+
+    @RateLimit(limit = 3, window = 60, key = "order_reminder")
+
     public Result reminder(@PathVariable("id") Long id) {
         orderService.reminder(id);
         return Result.success();

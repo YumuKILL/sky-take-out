@@ -1,5 +1,6 @@
 package com.sky.controller.user;
 
+import com.sky.annotation.RateLimit;
 import com.sky.result.Result;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -19,15 +20,17 @@ public class ShopController {
     @Autowired
     private RedisTemplate redisTemplate;
 
-    /**
-     * 获取店铺的营业状态
-     * @return
-     */
     @GetMapping("/status")
     @ApiOperation("获取店铺的营业状态")
-    public Result<Integer> getStatus(){
+
+    @RateLimit(limit = 60, window = 60, type = RateLimit.LimitType.IP, key = "shop_status")
+
+    public Result<Integer> getStatus() {
         Integer status = (Integer) redisTemplate.opsForValue().get(KEY);
-        log.info("获取到店铺的营业状态为：{}",status == 1 ? "营业中" : "打烊中");
+        if (status == null) {
+            status = 0;   // 默认打烊，避免 NPE
+        }
+        log.info("获取到店铺的营业状态为：{}", status == 1 ? "营业中" : "打烊中");
         return Result.success(status);
     }
 }

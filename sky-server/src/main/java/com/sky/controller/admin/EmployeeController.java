@@ -1,5 +1,6 @@
 package com.sky.controller.admin;
 
+import com.sky.annotation.RateLimit;
 import com.sky.constant.JwtClaimsConstant;
 import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeeLoginDTO;
@@ -15,6 +16,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import com.sky.annotation.RateLimit;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -39,6 +41,10 @@ public class EmployeeController {
      * @return
      */
     @PostMapping("/login")
+    @ApiOperation("员工登录")
+
+    @RateLimit(limit = 5, window = 60, type = RateLimit.LimitType.IP)
+
     public Result<EmployeeLoginVO> login(@RequestBody EmployeeLoginDTO employeeLoginDTO) {
         log.info("员工登录：{}", employeeLoginDTO);
 
@@ -80,6 +86,9 @@ public class EmployeeController {
 
     @PostMapping
     @ApiOperation("新增员工")
+
+    @RateLimit(limit = 30, window = 60, key = "employee_save")
+
     public Result save(@RequestBody EmployeeDTO employeeDTO){
         log.info("新增员工:{}",employeeDTO);
         System.out.println("当前线程ID"+Thread.currentThread().getId());
@@ -97,6 +106,9 @@ public class EmployeeController {
 
     @PostMapping("/status/{status}")
     @ApiOperation("启用禁用员工账户")
+
+    @RateLimit(limit = 30, window = 60, key = "employee_status")
+
     public Result startOrStop(@PathVariable Integer status,long id){
         log.info("启用禁用员工账户，{},{}",status,id);
         employeeService.startOrstop(status,id);
@@ -118,6 +130,8 @@ public class EmployeeController {
 
     @PutMapping
     @ApiOperation("编辑员工信息")
+    @RateLimit(limit = 30, window = 60, key = "employee_update")
+
     public Result update(@RequestBody EmployeeDTO employeeDTO){
         log.info("编辑员工信息：{}",employeeDTO);
         employeeService.Update(employeeDTO);

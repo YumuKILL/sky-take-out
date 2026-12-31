@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.ibatis.annotations.Param;
 @Mapper
 
 public interface OrderMapper {
@@ -29,7 +30,7 @@ public interface OrderMapper {
      * @param userId
      */
     @Select("select * from orders where number = #{orderNumber} and user_id= #{userId}")
-    Orders getByNumberAndUserId(String orderNumber, Long userId);
+    Orders getByNumberAndUserId(@Param("orderNumber") String orderNumber, Long userId);
 
     /**
      * 修改订单信息
@@ -75,7 +76,7 @@ public interface OrderMapper {
      * @param orderTime
      */
     @Select("select * from orders where status = #{status} and order_time < #{orderTime}")
-    List<Orders> getByStatusAndOrdertimeLT(Integer status, LocalDateTime orderTime);
+    List<Orders> getByStatusAndOrdertimeLT(@Param("status")Integer status, LocalDateTime orderTime);
 
 
     /**

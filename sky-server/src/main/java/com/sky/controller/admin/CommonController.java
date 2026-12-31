@@ -18,6 +18,8 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.util.UUID;
 
+import com.sky.annotation.RateLimit;
+
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
@@ -50,6 +52,9 @@ public class CommonController {
      */
     @PostMapping("/upload")
     @ApiOperation("文件上传")
+
+    @RateLimit(limit = 20, window = 60, key = "file_upload")
+
     public Result<String> upload(MultipartFile file) {
         log.info("文件上传：{}", file);
 

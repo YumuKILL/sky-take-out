@@ -11,6 +11,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import com.sky.annotation.RateLimit;
+
 import java.util.List;
 
 @RestController
@@ -28,6 +30,9 @@ public class ShoppingCartController {
      */
     @PostMapping("/add")
     @ApiOperation("添加购物车")
+
+    @RateLimit(limit = 30, window = 60, key = "cart_add")
+
     public Result<String> add(@RequestBody ShoppingCartDTO shoppingCartDTO) {
         log.info("添加购物车：{}", shoppingCartDTO);
         shoppingCartService.addShoppingCart(shoppingCartDTO);//后绪步骤实现
@@ -50,6 +55,9 @@ public class ShoppingCartController {
      */
     @DeleteMapping("/clean")
     @ApiOperation("清空购物车商品")
+
+    @RateLimit(limit = 10, window = 60, key = "cart_clean")
+
     public Result<String> clean(){
         shoppingCartService.cleanShoppingCart();
         return Result.success();
